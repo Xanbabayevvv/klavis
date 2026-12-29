@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="az"><head><meta charset="utf-8"><title>Klaviş</title>
+<meta name="claude:search" content="Klaviş: Azərbaycan dilində piano öyrənmə tətbiqi. Düşən notlarla (Artie və Synthesia tipli) 391 mahnı dinləmək, gözləmə və ritm rejimində məşq etmək, sərbəst çalmaq və MIDI fayl əlavə etmək olur. Tünd indiqo səhnə, zəfəran və firuzəyi notlar, hər mahnı üçün şəbəkə vitrajı. Piano practice app with falling notes.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Piano öyrənmə tətbiqi: düşən notlar, 391 mahnı, Bluetooth və USB piano bağlantısı.">
+<meta property="og:title" content="Klaviş"><meta property="og:description" content="Düşən notlarla piano öyrən: 391 mahnı, Bluetooth piano bağlantısı."><meta property="og:type" content="website">
+<meta name="theme-color" content="#171A49"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png"><link rel="stylesheet" href="style.css"></head><body>
+<header>
+  <div class="brand"><canvas id="mark" width="102" height="102" aria-hidden="true"></canvas>Klaviş</div>
+  <nav><button id="navLib" aria-current="page">Kitabxana</button><button id="navFree">Sərbəst çalma</button></nav>
+  <claude-share></claude-share>
+  <button class="chip" id="btnConn"><i class="dot"></i><span>Pianonu qoş</span></button>
+  <button class="chip" id="btnProf"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg><span></span></button>
+</header>
+<div id="home">
+  <section class="hero on-stage" aria-label="Canlı klaviatura">
+    <div class="live"><canvas id="live"></canvas>
+      <div class="say" id="say"><h1>Pianonu qoş, klavişi bas</h1><p>Basdığın hər not elə o anda burada görünəcək. Pianosuz da yoxlaya bilərsən: ekrandakı klavişlərə toxun və ya kompüterin A S D F G H J düymələrini bas.</p>
+        <div class="acts"><button class="btn" id="heroBt">Bluetooth ilə qoş</button><button class="btn sec" id="heroUsb">USB kabel ilə qoş</button></div></div>
+      <div class="now" aria-live="off"><b id="nowNote"></b><span id="nowSub"></span></div>
+    </div>
+  </section>
+  <main>
+    <div class="top2">
+      <section><h2 id="contH">Buradan başla</h2><div class="cont" id="cont"></div></section>
+      <section class="goal"><h2>Bu həftə</h2><div class="days" id="days"></div><p id="goalTxt"></p></section>
+    </div>
+    <section>
+      <h2>Mahnılar</h2>
+      <div class="tools">
+        <label class="search"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg><input id="q" type="search" placeholder="Mahnı və ya bəstəkar axtar" aria-label="Mahnı axtar"></label>
+        <div class="seg" id="lv" role="group" aria-label="Çətinlik"><button data-v="-1" aria-pressed="true">Hamısı</button><button data-v="0" aria-pressed="false">Asan</button><button data-v="1" aria-pressed="false">Orta</button><button data-v="2" aria-pressed="false">Çətin</button></div>
+        <button class="btn sec" id="imp" style="margin-left:auto"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>MIDI fayl əlavə et</button>
+        <input type="file" id="file" accept=".mid,.midi,audio/midi" multiple hidden>
+      </div>
+      <div class="cats" id="cats" role="group" aria-label="Kateqoriya"></div>
+      <div class="list" id="list"></div>
+    </section>
+    <footer><details><summary>Mahnıların mənbələri</summary><p>Musiqi əsərləri ictimai mülkiyyətdədir. Not faylları: Mutopia Project (CC0, CC BY, CC BY-SA), Craig S. Sapp, KernScores (CC BY-NC-SA 4.0), SymbTr, CompMusic, UPF (CC BY-NC-SA 4.0), Nottingham Music Database. Piano səsi: Salamander Grand Piano, Alexander Holm (CC BY 3.0). Şriftlər: Piazzolla, Onest (OFL). Bəzi mənbələr yalnız qeyri-kommersiya istifadəsinə icazə verir, ona görə proqramı satmaq olmaz.</p></details></footer>
+  </main>
+</div>
+<div id="play" hidden>
+  <div class="bar">
+    <button class="ib" id="back" aria-label="Kitabxanaya qayıt" title="Kitabxanaya qayıt (Esc)"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="id"><b id="pT"></b><small id="pC"></small></div>
+    <button class="btn" id="rec" hidden>Yazmağa başla</button>
+    <span id="ctl" style="display:contents">
+    <div class="seg" id="mode" role="group" aria-label="Rejim"><button data-v="listen" title="Proqram çalır, sən izləyirsən">Dinlə</button><button data-v="wait" title="Düzgün klavişi basana qədər gözləyir">Gözlə</button><button data-v="flow" title="Dayanmadan gedir və dəqiqliyi ölçür">Ritm</button></div>
+    <div class="seg" id="hand" role="group" aria-label="Əl"><button class="l" data-v="2">Sol<span> əl</span></button><button data-v="0">İki<span> əl</span></button><button class="r" data-v="1">Sağ<span> əl</span></button></div>
+    <button class="ib" id="rew" aria-label="Əvvələ qayıt" title="Əvvələ qayıt (Home)"><svg class="ic" viewBox="0 0 24 24"><path d="M6 5v14M19 5l-9 7 9 7z"/></svg></button>
+    <button class="ib go" id="go" aria-label="Başlat və ya dayandır" title="Başlat / dayandır (boşluq düyməsi)"></button>
+    <div class="tempo" role="group" aria-label="Temp"><button class="ib" id="tm" aria-label="Yavaşlat"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><output id="to"></output><button class="ib" id="tp" aria-label="Sürətləndir"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div>
+    <button class="ib" id="metro" aria-pressed="false" aria-label="Metronom" title="Metronom (M)"><svg class="ic" viewBox="0 0 24 24"><path d="M8 3h8l4 18H4zM12 15l6-9M6 15h12"/></svg></button>
+    </span>
+    <button class="ib" id="staffB" aria-pressed="false" aria-label="Not sətri" title="Not sətri (N)"><svg class="ic" viewBox="0 0 24 24"><path d="M3 6h18M3 10h18M3 14h18M3 18h18"/><ellipse cx="10" cy="14" rx="3" ry="2.2" fill="currentColor"/><path d="M13 14V4"/></svg></button>
+    <button class="ib" id="setB" aria-label="Tənzimləmələr" title="Tənzimləmələr"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button>
+    <button class="ib" id="connB" aria-label="Piano bağlantısı" title="Piano bağlantısı"><i class="dot"></i></button>
+  </div>
+  <div class="timewrap" id="timewrap"><canvas id="time"></canvas></div>
+  <div class="stagewrap" id="stage"><canvas id="fall"></canvas>
+    <div class="hud" id="hud"><b></b><span></span></div>
+    <div class="chord" id="chord" hidden><b></b><span></span></div>
+    <div class="tipbar" id="tip" hidden></div></div>
+  <canvas id="keys"></canvas>
+</div>
+<dialog id="dConn"><div class="sheet"><button class="ib x" data-close aria-label="Bağla"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <h2>Piano bağlantısı</h2><p id="cState"></p><div id="cList"></div><p class="err" id="cErr" hidden></p>
+  <div class="grp" id="gBt"><h3>Bluetooth</h3><p>Pianoda Bluetooth-u aç və axtar düyməsini bas. Açılan pəncərədə pianonun adını seç.</p><div class="acts"><button class="btn" id="cBt">Pianonu axtar</button><button class="btn sec" id="cAll">Bütün cihazları göstər</button></div></div>
+  <div class="grp" id="gIos" hidden><h3>iPhone və iPad</h3><p>Safari və Chrome iPhone-da piano ilə əlaqə qura bilmir. Pulsuz MIDIWeb Browser tətbiqi isə qurur.</p>
+    <ol class="steps"><li>MIDIWeb Browser-i yüklə.</li><li>Klaviş linkini kopyala və MIDIWeb-in ünvan sətrində aç.</li><li>MIDIWeb-də Bluetooth düyməsini bas, pianonu (məsələn, ES120) seç.</li></ol>
+    <div class="acts"><a class="btn" href="https://apps.apple.com/app/id6757226617" target="_blank" rel="noopener">MIDIWeb-i yüklə</a><button class="btn sec" id="cCopy">Linki kopyala</button></div></div>
+  <div class="grp" id="gUsb"><h3>USB kabel</h3><p id="cUsbT">Kabeli tax və icazə ver. Sonra piano avtomatik tanınacaq.</p><div class="acts"><button class="btn sec" id="cUsb">USB pianonu qoş</button></div></div>
+  <details class="help" id="gHelp"><summary>Qoşulmur?</summary><ul>
+   <li>Bəzi pianolarda iki Bluetooth var: biri yalnız səs üçündür (Audio), digəri notlar üçün (MIDI). Burada MIDI lazımdır.</li>
+   <li>Piano telefona və ya başqa proqrama qoşulubsa, əvvəlcə oradan ayır. O, eyni anda bir cihazla işləyir.</li>
+   <li>Windows-un Bluetooth ayarlarında piano artıq qoşulubsa, oradan sil və birbaşa bu pəncərədən qoş.</li>
+   <li>Proqramı Edge və ya Chrome-da aç. Firefox, Safari və iPhone bu bağlantını dəstəkləmir.</li></ul></details>
+</div></dialog>
+<dialog id="dSet"><div class="sheet"><button class="ib x" data-close aria-label="Bağla"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><h2>Tənzimləmələr</h2><div id="setBody"></div></div></dialog>
+<dialog id="dProf"><div class="sheet"><button class="ib x" data-close aria-label="Bağla"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><h2>Kim çalır?</h2><p>Hər kəsin nəticələri ayrıca saxlanılır.</p><div class="plist" id="plist" style="margin-top:14px"></div><form class="addp" id="addp"><input id="pname" maxlength="24" placeholder="Dostunun adı" aria-label="Ad"><button class="btn">Əlavə et</button></form></div></dialog>
+<dialog id="res"><div class="sheet"><button class="ib x" data-close aria-label="Bağla"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="in"><canvas id="rWin" width="600" height="600"></canvas><div><h2 id="rT"></h2><div class="pc" id="rP"></div><div class="stars" id="rS"></div><ul id="rL"></ul><div class="acts" id="rA"></div></div></div></div></dialog>
+<div id="toast" role="status" hidden></div><div id="drop" hidden>MIDI faylı bura burax</div>
+
+<script src="core.js"></script><script src="audio.js"></script><script src="stage.js"></script><script src="app.js"></script><script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>
