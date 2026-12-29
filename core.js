@@ -16,7 +16,7 @@ const store={d:{profiles:[{id:'p1',name:'Mən'}],cur:'p1',data:{},set:{}},
   song(id){return this.me.songs[id]},
   edit(id){const s=this.me.songs;return s[id]||(s[id]={})}};
 store.load();
-const DEF={names:'do',staff:false,full:false,echo:'auto',vol:70,accomp:true,toPiano:false,offset:0,finger:false,midi:false};
+const DEF={names:'do',staff:false,full:false,echo:'auto',vol:70,accomp:true,toPiano:false,offset:0,finger:false,midi:false,mic:false};
 const S=new Proxy(store.d.set,{get:(t,k)=>k in t?t[k]:DEF[k],set:(t,k,v)=>{t[k]=v;store.save();return true}});
 /* istifadəçi mahnıları: IndexedDB */
 const idb={db:null,open(){return new Promise(r=>{try{const q=indexedDB.open('klavis',1);q.onupgradeneeded=()=>q.result.createObjectStore('songs',{keyPath:'i'});q.onsuccess=()=>{this.db=q.result;r()};q.onerror=()=>r()}catch(e){r()}})},

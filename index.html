@@ -64,10 +64,11 @@
 </div>
 <dialog id="dConn"><div class="sheet"><button class="ib x" data-close aria-label="Bağla"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <h2>Piano bağlantısı</h2><p id="cState"></p><div id="cList"></div><p class="err" id="cErr" hidden></p>
+  <div class="grp" id="gMic"><h3>Mikrofon</h3><p>Qoşulma lazım deyil. Telefonu pianonun üstünə qoy, tətbiq səsə görə notları tanıyır. Sakit otaq və pianonun orta səsi daha yaxşı nəticə verir. Səs heç yerə göndərilmir, cihazda emal olunur.</p><div class="acts"><button class="btn" id="cMic">Mikrofonla dinlə</button></div></div>
   <div class="grp" id="gBt"><h3>Bluetooth</h3><p>Pianoda Bluetooth-u aç və axtar düyməsini bas. Açılan pəncərədə pianonun adını seç.</p><div class="acts"><button class="btn" id="cBt">Pianonu axtar</button><button class="btn sec" id="cAll">Bütün cihazları göstər</button></div></div>
-  <div class="grp" id="gIos" hidden><h3>iPhone və iPad</h3><p>Safari və Chrome iPhone-da piano ilə əlaqə qura bilmir. Pulsuz MIDIWeb Browser tətbiqi isə qurur.</p>
+  <div class="grp" id="gIos" hidden><h3>Bluetooth və ya USB (daha dəqiq)</h3><p>Apple Safari və Chrome-a buna icazə vermir. İstəsən, pulsuz MIDIWeb Browser tətbiqi ilə qoşa bilərsən.</p>
     <ol class="steps"><li>MIDIWeb Browser-i yüklə.</li><li>Klaviş linkini kopyala və MIDIWeb-in ünvan sətrində aç.</li><li>MIDIWeb-də Bluetooth düyməsini bas, pianonu (məsələn, ES120) seç.</li></ol>
-    <div class="acts"><a class="btn" href="https://apps.apple.com/app/id6757226617" target="_blank" rel="noopener">MIDIWeb-i yüklə</a><button class="btn sec" id="cCopy">Linki kopyala</button></div></div>
+    <div class="acts"><a class="btn sec" href="https://apps.apple.com/app/id6757226617" target="_blank" rel="noopener">MIDIWeb-i yüklə</a><button class="btn sec" id="cCopy">Linki kopyala</button></div></div>
   <div class="grp" id="gUsb"><h3>USB kabel</h3><p id="cUsbT">Kabeli tax və icazə ver. Sonra piano avtomatik tanınacaq.</p><div class="acts"><button class="btn sec" id="cUsb">USB pianonu qoş</button></div></div>
   <details class="help" id="gHelp"><summary>Qoşulmur?</summary><ul>
    <li>Bəzi pianolarda iki Bluetooth var: biri yalnız səs üçündür (Audio), digəri notlar üçün (MIDI). Burada MIDI lazımdır.</li>
@@ -80,4 +81,4 @@
 <dialog id="res"><div class="sheet"><button class="ib x" data-close aria-label="Bağla"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="in"><canvas id="rWin" width="600" height="600"></canvas><div><h2 id="rT"></h2><div class="pc" id="rP"></div><div class="stars" id="rS"></div><ul id="rL"></ul><div class="acts" id="rA"></div></div></div></div></dialog>
 <div id="toast" role="status" hidden></div><div id="drop" hidden>MIDI faylı bura burax</div>
 
-<script src="core.js"></script><script src="audio.js"></script><script src="stage.js"></script><script src="app.js"></script><script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>
+<script src="core.js"></script><script src="audio.js"></script><script src="mic.js"></script><script src="stage.js"></script><script src="app.js"></script><script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>

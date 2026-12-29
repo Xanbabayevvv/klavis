@@ -31,25 +31,25 @@ const P={sg:null,on:false,pos:0,last:0,rate:1,mode:'wait',hand:0,loop:null,metro
     this.pos=np;if(this.mode!=='listen')addTime(dt);
     /* proqramın çaldığı notlar */
     const hz=np+.09*this.rate,A=AU.ctx?AU.ctx.currentTime:0,lim=Math.min(hz,gate-.0005,this.end()-.002);
-    while(this.ptr<sg.N.length&&sg.N[this.ptr].t<=lim){const n=sg.N[this.ptr++],my=this.mine(n);const snd=this.mode==='listen'?my:(!my&&S.accomp);
+    while(this.ptr<sg.N.length&&sg.N[this.ptr].t<=lim){const n=sg.N[this.ptr++],my=this.mine(n);const snd=this.mode==='listen'?my:(!my&&S.accomp&&!MIC.on);
       if(snd){n.s=3;const wh=(n.t-np)/this.rate,du=Math.max(.05,(n.e-n.t)/this.rate-.02);if(S.toPiano&&IN.canSend){setTimeout(()=>{if(!P.on)return;IN.send([144,n.p,n.v]);setTimeout(()=>IN.send([128,n.p,0]),du*1000)},Math.max(0,wh*1000))}else AU.play(n.p,n.v*(this.mode==='listen'?1:.8),A+Math.max(0,wh),du,'a')}}
-    if(this.metro)while(this.bp<sg.beats.length&&sg.beats[this.bp].t<=Math.min(hz,gate+.0005,this.end()-.002)){const b=sg.beats[this.bp++];AU.click(A+Math.max(0,(b.t-np)/this.rate),b.a)}
+    if(this.metro&&!MIC.on)while(this.bp<sg.beats.length&&sg.beats[this.bp].t<=Math.min(hz,gate+.0005,this.end()-.002)){const b=sg.beats[this.bp++];AU.click(A+Math.max(0,(b.t-np)/this.rate),b.a)}
     /* ritm: buraxılan notlar */
-    if(this.mode==='flow'){const W=.18*Math.max(.7,this.rate);while(this.mp<sg.N.length&&sg.N[this.mp].t<np-W){const n=sg.N[this.mp++];if(this.mine(n)&&!n.g&&!n.s&&n.t<this.end()-.002){n.s=2;this.miss++;this.streak=0;this.ps.w++;this.mark(n.t,false)}}}
+    if(this.mode==='flow'){const W=(MIC.on?.27:.18)*Math.max(.7,this.rate);while(this.mp<sg.N.length&&sg.N[this.mp].t<np-W){const n=sg.N[this.mp++];if(this.mine(n)&&!n.g&&!n.s&&n.t<this.end()-.002){n.s=2;this.miss++;this.streak=0;this.ps.w++;this.mark(n.t,false)}}}
     if(this.loop&&np>=this.loop[1]-.001&&(this.mode!=='wait'||gate===Infinity)){this.pass();return}
     if(np>sg.end+.45&&gate===Infinity)this.finish()},
   pass(){const q=this.ps.h+this.ps.w,acc=q?this.ps.h/q:0;if(this.auto&&this.mode!=='listen'&&q&&this.rate<1){if(acc>=.92){setRate(Math.min(1,this.rate+.05));tip('Əla! Temp '+Math.round(this.rate*100)+'%',1600)}}
     this.ps={h:0,w:0};this.seek(this.loop[0]-this.lead()*.6,true)},
-  down(p,v,ts){if(!this.on||this.mode==='listen')return null;const at=this.posAt(ts);
+  down(p,v,ts,src){this.soft=src==='mic';if(!this.on||this.mode==='listen')return null;const at=this.posAt(ts);
     if(this.mode==='wait'){for(let k=0;k<2;k++){const g=this.G[this.gi+k];if(!g||g.t>=this.end()-.002)break;if(g.t-this.pos>(k?.45:2.6))break;const n=g.n.find(n=>n.p===p&&n.s!==1);
           if(n){n.s=1;g.left--;this.hit++;this.streak++;this.ps.h++;this.mark(n.t,true);if(g.left<=0&&k===0){if(g.t>this.pos)this.skip=g.t-this.pos;this.wait0=0;this.gi++;while(this.gi<this.G.length&&this.G[this.gi].left<=0)this.gi++}return n}}
       const g=this.G[this.gi];if(this.near(p,at,.5))return'grace';if(!g||g.t-this.pos>1.2)return null;this.fail(p,g.t);return'bad'}
-    const a=at-S.offset/1000*this.rate,W=.18*Math.max(.7,this.rate);let b=null,bd=W;
+    const a=at-(S.offset/1000+(this.soft?.075:0))*this.rate,W=(this.soft?.27:.18)*Math.max(.7,this.rate);let b=null,bd=W;
     for(let i=this.mp;i<this.sg.N.length;i++){const n=this.sg.N[i];if(n.t>a+W)break;if(n.p===p&&!n.s&&this.mine(n)&&!n.g){const d=Math.abs(n.t-a);if(d<=bd){bd=d;b=n}}}
     if(b){b.s=1;this.hit++;this.streak++;this.ps.h++;this.dts.push((a-b.t)/this.rate);this.mark(b.t,true);return b}
     if(this.near(p,a,.3))return'grace';if(a<-.4||a>this.sg.end)return null;this.fail(p,Math.max(0,a));return'bad'},
   near(p,a,w){return this.sg.N.some(n=>n.p===p&&n.g&&Math.abs(n.t-a)<w)},
-  fail(p,t){this.wrong++;this.streak=0;this.ps.w++;this.mark(t,false,.5);keys.err.set(p,now()+260);setTimeout(()=>keys.draw(),270)},
+  fail(p,t){if(this.soft)return;this.wrong++;this.streak=0;this.ps.w++;this.mark(t,false,.5);keys.err.set(p,now()+260);setTimeout(()=>keys.draw(),270)},
   acc(){const q=this.hit+this.miss+this.wrong*.5;return q?this.hit/q:0},
   finish(){this.on=false;ui();if(this.mode==='listen'){this.seek(-this.lead());return}showResult()},
   appKeys:new Map()};
@@ -57,8 +57,8 @@ const P={sg:null,on:false,pos:0,last:0,rate:1,mode:'wait',hand:0,loop:null,metro
 IN.on=(p,v,ts,src)=>{
   if(held.has(p)&&held.get(p).src!==src)return;
   let col=null;
-  if(view==='play'&&P.sg&&!free){const r=P.down(p,v,ts);col=r==='bad'?'#B8143C':r&&r.p?(r.h?LC[0]:RC[0]):'#9AA3E8'}else col=GL[p%12];
-  const own=!src.startsWith('bt:')&&!src.startsWith('us:'),snd=S.echo==='on'||S.echo==='auto'&&own;
+  if(view==='play'&&P.sg&&!free){const r=P.down(p,v,ts,src);col=r==='bad'?'#B8143C':r&&r.p?(r.h?LC[0]:RC[0]):'#9AA3E8'}else col=GL[p%12];
+  const own=!src.startsWith('bt:')&&!src.startsWith('us:')&&src!=='mic',snd=S.echo==='on'&&src!=='mic'||S.echo==='auto'&&own;
   if(snd)AU.wake();const old=held.get(p);if(old)AU.stop(old.voice);const w=sus.get(p);if(w){AU.stop(w);sus.delete(p)}
   held.set(p,{src,voice:snd?AU.play(p,v):null});
   const K=view==='play'?keys:liveK;K.st.set(p,col);K.draw();
@@ -133,14 +133,14 @@ function drawFall(){
   else if(tipT0&&tipT0!==gg){tipT0=null;tip('')}
 }
 let tipT0=null,hudT='',ksig='';
-function frame(){requestAnimationFrame(frame);const t=now();
+function frame(){requestAnimationFrame(frame);const t=now();MIC.tick();
   if(view==='home'){if(dirty||riseL.t.length){riseL.draw(liveK.g,riseL.base);dirty=false}return}
   if(free){if(dirty||riseP.t.length){riseP.draw(keys.g,FH,.16);dirty=false}if(REC.on)$('#rec').textContent='Saxla  '+fmt((t-REC.t0)/1000);return}
   if(!P.sg)return;P.tick(t);if(!P.on&&!dirty)return;if(!P.on)dirty=false;
   drawFall();drawTime();
   let s='';for(const[p,c]of P.appKeys)s+=p+c;for(const p of keys.hint.keys())s+='h'+p;
   if(s!==ksig){ksig=s;for(const p of[...keys.st.keys()])if(!held.has(p))keys.st.delete(p);for(const[p,c]of P.appKeys)if(!held.has(p))keys.st.set(p,c);keys.draw()}
-  const q=P.hit+P.miss+P.wrong,h=P.mode==='listen'||!q?'':Math.round(P.acc()*100)+'%|'+(P.streak>=5?P.streak+' ardıcıl düzgün':P.wrong+P.miss?(P.wrong+P.miss)+' səhv':'Səhvsiz');if(h!==hudT){hudT=h;const[a,b]=h.split('|');$('#hud b').textContent=a||'';$('#hud span').textContent=b||''}}
+  const q=P.hit+P.miss+P.wrong,h=P.mode==='listen'||!q?'':Math.round(P.acc()*100)+'%|'+(P.streak>=5?P.streak+' ardıcıl düzgün':P.wrong+P.miss?(P.wrong+P.miss)+' səhv':MIC.on?'Dinləyirəm':'Səhvsiz');if(h!==hudT){hudT=h;const[a,b]=h.split('|');$('#hud b').textContent=a||'';$('#hud span').textContent=b||''}}
 /* ================= SƏRBƏST ÇALMA ================= */
 function showNow(){const ps=[...held.keys()].sort((a,b)=>a-b),m=S.names==='none'?'do':S.names,one=p=>nm(p,m)+' '+((p/12|0)-1),c=chordName(ps);
   const big=c||(ps.length===1?one(ps[0]):ps.length?ps.map(p=>nm(p,m)).join(' '):''),sm=ps.length>1&&c?ps.map(p=>nm(p,m)).join('  '):ps.length===1?CD[ps[0]%12]+((ps[0]/12|0)-1):'';
@@ -155,7 +155,7 @@ const fmt=s=>{s=Math.max(0,Math.round(s));return(s/60|0)+':'+String(s%60).padSta
 let toT;function toast(s,ms=3600){const t=$('#toast');t.textContent=s;t.hidden=false;clearTimeout(toT);toT=setTimeout(()=>t.hidden=true,ms)}
 function show(v){view=v;$('#home').hidden=v!=='home';$('header').hidden=v!=='home';$('#play').hidden=v!=='play';document.body.style.overflow=v==='play'?'hidden':'';for(const p of[...held.keys()])IN.off(p,now(),held.get(p).src);keys.st.clear();liveK.st.clear();layout()}
 let scroll=0;
-function openPlay(m,o={}){scroll=scrollY;free=false;AU.wake();P.open(m,o);if(S.finger)fingers(P.sg);const e=store.edit(m.i);e.last=Date.now();store.save();
+function openPlay(m,o={}){scroll=scrollY;free=false;AU.wake();if(S.mic&&!MIC.on&&MIC.can&&!IN.live.length)conn(()=>MIC.start());P.open(m,o);if(S.finger)fingers(P.sg);const e=store.edit(m.i);e.last=Date.now();store.save();
   $('#pT').textContent=m.t;$('#pC').textContent=m.c;$('#ctl').style.display='contents';$('#rec').hidden=true;$('#timewrap').hidden=false;$('#hud').hidden=false;$('#chord').hidden=true;$('#staffB').hidden=false;tip('');hudT='x';ksig='x';show('play');ui();
   if(!store.d.seen){store.d.seen=1;store.save();tip((matchMedia('(pointer:coarse)').matches?'Sarı düymə ilə başla.':'Boşluq düyməsi ilə başla.')+' Üstdəki zolaqda bir hissəni sürüşdürüb seçsən, təkrarlanacaq.',7000)}}
 function openFree(){scroll=scrollY;free=true;P.sg=null;AU.wake();$('#pT').textContent='Sərbəst çalma';$('#pC').textContent='Basdığın notlar və akkordlar';$('#ctl').style.display='none';$('#rec').hidden=false;$('#timewrap').hidden=true;$('#hud').hidden=true;$('#chord').hidden=false;$('#staffB').hidden=true;tip('');keys.lo=innerWidth<700?48:21;keys.hi=innerWidth<700?84:108;keys.hint.clear();riseP.t=[];show('play');showNow()}
@@ -181,7 +181,7 @@ function showResult(){const m=P.sg.m,a=P.acc(),st=starOf(a),e=store.edit(m.i),ce
   if(!full)L.push(P.hand===1?'Yalnız sağ əl çalındı':'Yalnız sol əl çalındı');else if(best&&e.plays>1)L.push('Bu mahnıda ən yaxşı nəticən');
   /* ən zəif 4 xanə */
   const nb=P.sg.bars.length-1,w=Math.min(4,nb);let bi=-1,bv=0;for(let i=0;i+w<=nb;i++){let t=0,b=0;for(let k=0;k<w;k++){t+=P.bt[i+k];b+=P.bb[i+k]}const v=t?b/t*Math.min(1,t/4):0;if(v>bv+.001){bv=v;bi=i}}
-  if(a<.999)L.push('Pəncərənin solğun hissələri səhv etdiyin yerlərdir');
+  if(MIC.on)L.push('Mikrofon rejimində səhv klavişlər sayılmır');if(a<.999)L.push('Pəncərənin solğun hissələri səhv etdiyin yerlərdir');
   $('#rL').innerHTML=L.map(x=>`<li>${x}</li>`).join('');const A=$('#rA');A.innerHTML='';const btn=(t,c,f)=>{const b=document.createElement('button');b.className='btn'+(c?' sec':'');b.textContent=t;b.onclick=()=>{$('#res').close();f()};A.append(b)};
   const nx=nextOf(m);if(bi>=0&&bv>.12&&nb>4){btn(`${bi+1}–${bi+w} xanələri təkrarla`,0,()=>{setRate(Math.max(.4,Math.min(P.rate,.65)));P.reset();setLoop(P.sg.bars[bi],P.sg.bars[bi+w]);P.start()});btn('Yenidən çal',1,()=>{P.loop=null;P.seek(-P.lead());P.start()})}
   else{btn('Yenidən çal',st>=2&&nx?1:0,()=>{P.loop=null;P.seek(-P.lead());P.start()});if(st>=2&&nx)btn('Növbəti: '+nx.t.slice(0,26)+(nx.t.length>26?'…':''),0,()=>openPlay(nx,{mode:P.mode,hand:0,rate:1}))}
@@ -225,20 +225,21 @@ $('#imp').onclick=()=>$('#file').click();$('#file').onchange=e=>{addFiles([...e.
 let dc=0;addEventListener('dragenter',e=>{if(view==='home'&&[...e.dataTransfer.types].includes('Files')){dc++;$('#drop').hidden=false}});addEventListener('dragleave',()=>{if(--dc<=0){dc=0;$('#drop').hidden=true}});addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();dc=0;$('#drop').hidden=true;if(view==='home')addFiles([...e.dataTransfer.files])});
 /* ================= BAĞLANTI ================= */
 const NOPIANO=LINKED||!HASBT&&!HASMIDI;
-IN.change=()=>{const L=[...IN.src.values()],on=IN.live[0],w=L.find(s=>s.st==='wait');const c=on?'dot on':w?'dot wait':'dot';$$('#btnConn .dot,#connB .dot').forEach(d=>d.className=c);$('#btnConn span').textContent=on?on.name:w?'Qoşulur…':'Pianonu qoş';
-  const h=$('#say h1'),p=$('#say p');h.textContent=on?'Çal, hər notu görəcəksən':NOPIANO?'Klavişə toxun, notu gör':'Pianonu qoş, klavişi bas';$('#say .acts').hidden=!!on||LINKED;p.hidden=!!on;
-  p.textContent=LINKED?'Kitabxana, dinləmə və məşq bu linkdə işləyir. Pianonu qoşmaq isə olmur, çünki brauzer linkin içindən Bluetooth və USB-yə icazə vermir.':IOS&&NOPIANO?'Kitabxana, dinləmə və məşq elə burada işləyir. Pianonu iPhone-a qoşmaq üçün bu səhifəni MIDIWeb Browser tətbiqində aç.':IOS?'Pianonu MIDIWeb-in Bluetooth düyməsindən seç, sonra aşağıdakı düyməni bas. Basdığın hər not burada görünəcək.':'Basdığın hər not elə o anda burada görünəcək. Pianosuz da yoxlaya bilərsən: ekrandakı klavişlərə toxun və ya kompüterin A S D F G H J düymələrini bas.';
+IN.change=()=>{const L=[...IN.src.values()],on=IN.live[0]||(MIC.on?{name:'Mikrofon'}:null),w=L.find(s=>s.st==='wait');const c=on?'dot on':w?'dot wait':'dot';$$('#btnConn .dot,#connB .dot').forEach(d=>d.className=c);$('#btnConn span').textContent=on?on.name:w?'Qoşulur…':'Pianonu qoş';
+  const h=$('#say h1'),p=$('#say p');h.textContent=on?MIC.on?'Çal, səni eşidirəm':'Çal, hər notu görəcəksən':NOPIANO?'Klavişə toxun, notu gör':'Pianonu qoş, klavişi bas';$('#say .acts').hidden=!!on||LINKED;p.hidden=!!on;
+  p.textContent=LINKED?'Kitabxana, dinləmə və məşq bu linkdə işləyir. Pianonu qoşmaq isə olmur, çünki brauzer linkin içindən Bluetooth və USB-yə icazə vermir.':IOS&&NOPIANO?'Heç nə qoşmaq lazım deyil. Telefonu pianonun üstünə qoy, tətbiq mikrofonla dinləyib basdığın notları tanıyacaq.':IOS?'Pianonu MIDIWeb-in Bluetooth düyməsindən seç, sonra aşağıdakı düyməni bas. Basdığın hər not burada görünəcək.':'Basdığın hər not elə o anda burada görünəcək. Pianosuz da yoxlaya bilərsən: ekrandakı klavişlərə toxun və ya kompüterin A S D F G H J düymələrini bas.';
   if(matchMedia('(pointer:coarse)').matches&&!IOS&&!NOPIANO)p.textContent='Basdığın hər not elə o anda burada görünəcək. Pianosuz da yoxlaya bilərsən: ekrandakı klavişlərə toxun.';drawConn()};
-function drawConn(){const L=[...IN.src];$('#cState').textContent=L.some(([,s])=>!s.virt)?'':LINKED?'Bu link versiyasında piano qoşulmur: brauzer buna icazə vermir. Kompüterdə Klavis.bat və ya Klavis.html faylını aç, Bluetooth və USB orada işləyir.':NOPIANO&&!IOS?'Bu brauzer piano bağlantısını dəstəkləmir. Səhifəni Chrome və ya Edge-də aç.':'Hazırda qoşulu piano yoxdur.';$('#cState').hidden=L.some(([,s])=>!s.virt);
+function drawConn(){$('#cMic').textContent=MIC.on?'Mikrofonu söndür':'Mikrofonla dinlə';const L=[...IN.src];$('#cState').textContent=L.some(([,s])=>!s.virt)?'':LINKED?'Bu link versiyasında piano qoşulmur: brauzer buna icazə vermir. Kompüterdə Klavis.bat və ya Klavis.html faylını aç, Bluetooth və USB orada işləyir.':MIC.on?'Mikrofon işləyir, piano səslə dinlənilir.':'Hazırda qoşulu piano yoxdur.';$('#cState').hidden=L.some(([,s])=>!s.virt);
   $('#cList').innerHTML=L.filter(([,s])=>!s.virt).map(([i,s])=>`<div class="conn"><i class="dot ${s.st==='on'?'on':'wait'}"></i><b>${esc(s.name)}</b><span>${s.st==='on'?s.kind:'Qoşulur…'}</span>${s.d?`<button class="link" data-x="${esc(i)}">Ayır</button>`:''}</div>`).join('')+(IN.live.length?`<p style="margin-top:12px">${IN.lat!==null?'Son notun proqramda ekrana çıxma müddəti: <strong>'+Math.max(1,Math.round(IN.lat))+' ms</strong>.':'Yoxlamaq üçün pianoda bir klaviş bas.'}</p>`:'');
   const u=L.some(([i])=>i.startsWith('us:'));$('#cUsb').hidden=u&&IN.live.length>0;$('#cUsbT').textContent=u&&IN.live.length?'Piano tanındı və işləyir.':IOS?'Pianonu əvvəlcə MIDIWeb-in Bluetooth pəncərəsindən qoş. Sonra bu düyməni bas.':IN.ma?'İcazə var, amma kabellə qoşulmuş piano görünmür. Kabeli yoxla və pianonu yandır.':'Kabeli tax və icazə ver. Sonra piano avtomatik tanınacaq.'}
 $('#cList').onclick=e=>{const i=e.target.dataset.x;if(i)IN.drop(i)};
-async function conn(f){if(LINKED)return;const er=$('#cErr');er.hidden=true;$$('#dConn .btn').forEach(b=>b.disabled=true);AU.wake();try{if(await f()&&IN.live.length){$('#dConn').close();toast('Piano qoşuldu: '+IN.live[0].name)}}catch(e){if(!$('#dConn').open)$('#dConn').showModal();er.textContent=e.message;er.hidden=false}$$('#dConn .btn').forEach(b=>b.disabled=false);drawConn()}
+async function conn(f){if(LINKED)return;const er=$('#cErr');er.hidden=true;$$('#dConn .btn').forEach(b=>b.disabled=true);AU.wake();try{if(await f()&&(IN.live.length||MIC.on)){$('#dConn').close();if(MIC.on&&!IN.live.length)toast('Mikrofon açıldı. Telefonu pianoya yaxın qoy.');else{MIC.stop();S.mic=false;toast('Piano qoşuldu: '+IN.live[0].name)}}}catch(e){if(!$('#dConn').open)$('#dConn').showModal();er.textContent=e.message;er.hidden=false}$$('#dConn .btn').forEach(b=>b.disabled=false);drawConn()}
 const openConn=()=>{$('#cErr').hidden=true;drawConn();$('#dConn').showModal()};
 $('#btnConn').onclick=$('#connB').onclick=openConn;$('#cBt').onclick=$('#heroBt').onclick=()=>conn(()=>IN.bt(false));$('#cAll').onclick=()=>conn(()=>IN.bt(true));$('#cUsb').onclick=()=>conn(()=>IN.usb());$('#heroUsb').onclick=()=>{openConn();conn(()=>IN.usb())};
 /* cihaza görə bağlantı seçimləri */
+const micOn=()=>conn(()=>MIC.start());$('#cMic').onclick=()=>{if(MIC.on){S.mic=false;MIC.stop();drawConn()}else micOn()};$('#gMic').hidden=!MIC.can;
 $('#gBt').hidden=NOPIANO||!HASBT;$('#gUsb').hidden=NOPIANO||!HASMIDI;$('#gHelp').hidden=NOPIANO||IOS;$('#gIos').hidden=LINKED||!IOS||HASMIDI||HASBT;
-if(!HASBT){$('#heroUsb').hidden=true;$('#heroBt').textContent=NOPIANO?'Pianonu iPhone-a qoş':'Pianonu qoş';$('#heroBt').onclick=()=>NOPIANO?openConn():conn(()=>IN.usb().then(r=>{if(!r)openConn();return r}));if(NOPIANO&&!IOS)$('#heroBt').hidden=true}
+if(!HASBT){$('#heroUsb').hidden=true;$('#heroBt').textContent=NOPIANO?'Mikrofonla başla':'Pianonu qoş';$('#heroBt').onclick=()=>NOPIANO?micOn():conn(()=>IN.usb().then(r=>{if(!r)openConn();return r}));if(NOPIANO&&!MIC.can)$('#heroBt').hidden=true}
 if(IOS&&HASMIDI&&!HASBT){$('#gUsb h3').textContent='Piano';$('#cUsb').textContent='Pianonu tap'}
 $('#cCopy').onclick=async()=>{const u=location.href.split('#')[0];try{await navigator.clipboard.writeText(u);toast('Link kopyalandı')}catch(e){toast(u,9000)}};
 setInterval(()=>{if($('#dConn').open&&IN.live.length)drawConn()},500);
@@ -256,7 +257,7 @@ $('#btnProf').onclick=()=>{drawProf();$('#dProf').showModal()};$('#plist').oncli
 $('#addp').onsubmit=e=>{e.preventDefault();const n=$('#pname').value.trim();if(!n)return;const me=store.d.profiles[0];if(store.d.profiles.length===1&&me.name==='Mən'&&!Object.keys(store.me.songs).length)me.name=n;else{const id='p'+Date.now().toString(36);store.d.profiles.push({id,name:n});store.d.cur=id}$('#pname').value='';store.save();$('#dProf').close();render()};
 $$('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());$$('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
 /* ================= BAŞLANĞIC ================= */
-addEventListener('resize',()=>layout());document.addEventListener('visibilitychange',()=>{if(document.hidden&&P.on)P.stop()});
+addEventListener('resize',()=>layout());document.addEventListener('visibilitychange',()=>{if(document.hidden){if(P.on)P.stop();MIC.stop()}});
 for(const t of['pointerdown','touchend','click'])addEventListener(t,()=>{if(!AU.ctx||AU.ctx.state!=='running')AU.wake()},{capture:true,passive:true});addEventListener('keydown',()=>AU.wake(),{once:true,capture:true});
 (async()=>{const mk=$('#mark').getContext('2d'),mc=['#FFB224','#2CC7C0','#D7204D','#5B8DEF'];rosette(mk,51,51,49,8,3,i=>mc[(i/8|0)===1?(i%2?1:3):(i/8|0)===0?0:2],'#171A49',3);
   layout();requestAnimationFrame(frame);IN.change();await loadLib();await idb.open();MINE=(await idb.all()).sort((a,b)=>b.at-a.at);render();document.fonts.ready.then(()=>{layout();render()});AU.init();
