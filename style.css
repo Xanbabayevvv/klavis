@@ -192,3 +192,5 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--ink)}
 
 @media (max-width:560px){.bar{gap:6px 4px;padding:7px 8px}.bar .id{flex:1 1 200px}.bar .seg button{padding:0 11px;height:36px}#hand span{display:none}.bar .ib{width:35px;height:40px}.bar .ib.go{width:46px}.tempo{gap:0}.tempo output{min-width:44px;font-size:15px}.timewrap{padding:0 8px 6px}.hud{right:10px;top:8px}.hud b{font-size:26px}.sheet{padding:22px 18px}.set{gap:10px}input[type=range]{width:130px}.chord{left:14px}}
 @media (max-height:520px){.bar{flex-wrap:nowrap;padding:4px 10px;gap:4px;overflow-x:auto}.bar .seg button{height:32px;padding:0 9px}#hand span{display:none}.bar .ib{height:36px;width:34px}.bar .ib.go{width:44px}.bar .id{min-width:90px;flex:1 1 90px}.bar .id b{font-size:16px}.bar .id small{display:none}.timewrap{padding:0 10px 4px}.tipbar{padding:7px 12px;top:8px;font-size:13.5px}.tempo{gap:0}}
+
+#hud:not(:has(b:empty)){background:#171A49E0;border-radius:12px;padding:6px 12px}

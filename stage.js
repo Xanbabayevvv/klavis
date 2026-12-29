@@ -13,6 +13,7 @@ function drawWindow(cv,m,cells,dark){const x=cv.getContext('2d'),W=cv.width,[n,J
   const lit=i=>cells?cells[Math.min(cells.length-1,(i/c*cells.length)|0)]:0;const base=dark?'#262B70':'#EDF0F8';
   rosette(x,W/2,W/2,W/2-W/60,n,J,i=>mix(base,GL[pc[i]],cells?.16+.84*lit(i):.5),dark?'#171A49':cells?'#191D4F':'#6169A8',Math.max(1,W/(cells?85:130)))}
 /* ---------- klaviatura ---------- */
+const BAD='#E3173E';
 const RC=['#FFB224','#F09A00','#FFDD94'],LC=['#2CC7C0','#0FA39F','#A4F2EE'];
 function geo(lo,hi,W){while(isB(lo))lo--;while(isB(hi))hi++;let wn=0;for(let p=lo;p<=hi;p++)if(!isB(p))wn++;const w=W/wn,g={lo,hi,w,x:{},ww:{}};let i=0;
   for(let p=lo;p<=hi;p++){if(!isB(p)){g.x[p]=i*w;g.ww[p]=w;i++}else{const o={1:-.62,3:-.42,6:-.66,8:-.52,10:-.38}[p%12],bw=w*.6;g.x[p]=i*w+o*bw;g.ww[p]=bw}}return g}
@@ -20,17 +21,17 @@ class Keys{
   constructor(cv,o={}){this.cv=cv;this.o=o;this.x=cv.getContext('2d',{desynchronized:true,alpha:false});this.st=new Map();this.hint=new Map();this.err=new Map();this.lo=21;this.hi=108}
   size(W,H){const d=Math.min(2,devicePixelRatio||1);this.W=W;this.H=H;this.cv.width=W*d;this.cv.height=H*d;this.cv.style.height=H+'px';this.x.setTransform(d,0,0,d,0,0);this.g=geo(this.lo,this.hi,W);this.draw()}
   at(px,py){const g=this.g;let r=null;for(let p=g.lo;p<=g.hi;p++){if(px>=g.x[p]&&px<g.x[p]+g.ww[p]){if(isB(p)){if(py<this.H*.63)return p}else r=p}}return r}
-  draw(){const{x,W,H,g}=this;if(!g)return;const F=8,t=now();x.fillStyle='#0C0E33';x.fillRect(0,0,W,H);
-    const lab=g.w>=20&&S.names!=='none',key=p=>{const e=this.err.get(p);if(e){if(e>t)return'#B8143C';this.err.delete(p)}return this.st.get(p)};
+  draw(){const{x,W,H,g}=this;if(!g)return;const cross=(a,b,r)=>{x.strokeStyle='#fff';x.lineWidth=2.4;x.lineCap='round';x.beginPath();x.moveTo(a-r,b-r);x.lineTo(a+r,b+r);x.moveTo(a+r,b-r);x.lineTo(a-r,b+r);x.stroke();x.lineCap='butt'};const F=8,t=now();x.fillStyle='#0C0E33';x.fillRect(0,0,W,H);
+    const lab=g.w>=20&&S.names!=='none',key=p=>{const e=this.err.get(p);if(e){if(e>t)return BAD;this.err.delete(p)}return this.st.get(p)};
     for(let p=g.lo;p<=g.hi;p++){if(isB(p))continue;const c=key(p),h=this.hint.get(p),X=g.x[p],w=g.w-1.2;x.fillStyle=c||'#F6F7FC';x.beginPath();x.roundRect(X+.6,F,w,H-F-(c?1:4),[0,0,5,5]);x.fill();
       if(!c){x.fillStyle='#C9CFE6';x.fillRect(X+3,H-8,w-6,3)}
-      if(h&&!c){x.fillStyle=h+'88';x.beginPath();x.roundRect(X+.6,F,w,H-F-4,[0,0,5,5]);x.fill();x.strokeStyle=h;x.lineWidth=3;x.beginPath();x.roundRect(X+2,F+1,w-3,H-F-7,[0,0,4,4]);x.stroke()}
-      if(p%12===0||lab){const s=nm(p,S.names==='none'?'cde':S.names),z=p%12===0;x.fillStyle=c?'#191D4F':z?'#191D4F':'#7C83AE';x.font=(z?650:500)+' '+clamp(g.w*.42,10,16)+'px Onest';x.textAlign='center';x.fillText(z&&g.w>26?s+(p/12-1|0):z&&!lab&&g.w<20?(p/12-1|0):s,X+g.w/2,H-(c?13:17))}}
+      if(h&&c!==BAD){if(!c){x.fillStyle=h+'88';x.beginPath();x.roundRect(X+.6,F,w,H-F-4,[0,0,5,5]);x.fill()}x.strokeStyle=c?'#191D4F':h;x.lineWidth=3;x.beginPath();x.roundRect(X+2,F+1,w-3,H-F-7,[0,0,4,4]);x.stroke()}
+      if(p%12===0||lab){const s=nm(p,S.names==='none'?'cde':S.names),z=p%12===0;x.fillStyle=c===BAD?'#fff':c||z?'#191D4F':'#7C83AE';x.font=(z?650:500)+' '+clamp(g.w*.42,10,16)+'px Onest';x.textAlign='center';x.fillText(z&&g.w>26?s+(p/12-1|0):z&&!lab&&g.w<20?(p/12-1|0):s,X+g.w/2,H-(c?13:17))}if(c===BAD)cross(X+g.w/2,H-(H-F)*.27-4,Math.min(7,g.w*.22))}
     for(let p=g.lo;p<=g.hi;p++){if(!isB(p))continue;const c=key(p),h=this.hint.get(p),X=g.x[p],w=g.ww[p],hh=(H-F)*.62;x.fillStyle='#0C0E33';x.beginPath();x.roundRect(X-1,F,w+2,hh+(c?0:2),[0,0,4,4]);x.fill();
       x.fillStyle=c||'#1B1E48';x.beginPath();x.roundRect(X,F,w,hh-(c?1:0),[0,0,3,3]);x.fill();if(!c){x.fillStyle='#363B7C';x.fillRect(X+2.5,F,w-5,hh-7)}
-      if(h&&!c){x.fillStyle=h;x.beginPath();x.roundRect(X+1,F,w-2,hh-2,[0,0,3,3]);x.fill()}}
+      if(h&&!c){x.fillStyle=h;x.beginPath();x.roundRect(X+1,F,w-2,hh-2,[0,0,3,3]);x.fill()}if(c===BAD)cross(X+w/2,F+hh-14,Math.min(6,w*.26))}
     x.fillStyle='#B8143C';x.fillRect(0,0,W,F-1);x.fillStyle='#7E0A28';x.fillRect(0,F-2,W,2);
-    for(const[p,c]of this.st){if(g.x[p]===undefined)continue;x.fillStyle='#fff';x.globalAlpha=.85;x.fillRect(g.x[p]+1,0,g.ww[p]-2,F-2);x.globalAlpha=1}}
+    for(const[p,c]of this.st){if(g.x[p]===undefined){/* ekrandakı hissədən kənar klaviş */const s=(p<g.lo?'‹ ':'')+nm(p,S.names==='none'?'do':S.names)+(p/12-1|0)+(p>g.hi?' ›':'');x.font='650 13px Onest';const bw=x.measureText(s).width+16,bx=p<g.lo?3:W-bw-3;x.fillStyle=c;x.beginPath();x.roundRect(bx,F+5,bw,24,6);x.fill();x.fillStyle=c===BAD?'#fff':'#191D4F';x.textAlign='center';x.fillText(s,bx+bw/2,F+22);continue}x.fillStyle='#fff';x.globalAlpha=.85;x.fillRect(g.x[p]+1,0,g.ww[p]-2,F-2);x.globalAlpha=1}}
 }
 /* ---------- sərbəst çalma izləri ---------- */
 class Rise{
